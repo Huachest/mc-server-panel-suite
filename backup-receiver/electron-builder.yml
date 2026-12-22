@@ -1,0 +1,22 @@
+appId: com.mcbackupreceiver.desktop
+productName: MC 备份接收端
+copyright: Copyright © 2026 MC Backup Receiver
+directories:
+  output: dist
+  buildResources: build
+files:
+  - src/**/*
+  - package.json
+  - "!**/*.map"
+asar: true
+win:
+  icon: build/icon.ico
+  executableName: MC-Backup-Receiver
+  target:
+    - target: portable
+      arch:
+        - x64
+portable:
+  artifactName: MC-Backup-Receiver-${version}-portable.${ext}
+  unpackDirName: MCBackupReceiver
+  requestExecutionLevel: user

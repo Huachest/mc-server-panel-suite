@@ -1,0 +1,21 @@
+{
+  "name": "mc-backup-receiver",
+  "productName": "MC 备份接收端",
+  "version": "1.0.0",
+  "description": "独立运行在另一台电脑上的 Minecraft 服务端备份接收端：HTTP 接收控制面板上传的备份 zip，密钥校验与 SHA-256 校验",
+  "main": "src/main/main.js",
+  "author": "MC Server Panel",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/unit.test.js",
+    "dist": "node scripts/build-exe.mjs"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0",
+    "playwright-core": "1.66.0"
+  }
+}

@@ -1,0 +1,23 @@
+appId: com.mcserverpanel.desktop
+productName: MC 服务器控制面板
+copyright: Copyright © 2026 MC Server Panel
+directories:
+  output: dist
+  buildResources: build
+files:
+  - src/**/*
+  - assets/**/*
+  - package.json
+  - "!**/*.map"
+asar: true
+win:
+  icon: build/icon.ico
+  executableName: MC-Server-Panel
+  target:
+    - target: portable
+      arch:
+        - x64
+portable:
+  artifactName: MC-Server-Panel-${version}-portable.${ext}
+  unpackDirName: MCServerPanel
+  requestExecutionLevel: user

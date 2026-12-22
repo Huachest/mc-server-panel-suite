@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MC 服务器控制面板</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true">
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.8v14.4c0 .8.9 1.3 1.6.9l11-7.2c.6-.4.6-1.3 0-1.7l-11-7.2C7.9 3.5 7 4 7 4.8Z" fill="currentColor"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="5.5" y="5.5" width="13" height="13" rx="2.2" fill="currentColor"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3.5 5.5 13H11l-1 7.5L18.5 10H13l0-6.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-restart" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M19.8 4.8v4.4h-4.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m7.5 9.5 3.2 2.8-3.2 2.8M12.8 15.3h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 7.2c0-1 .8-1.7 1.7-1.7h4.2l2 2.2h7.4c1 0 1.7.8 1.7 1.7v8.4c0 1-.8 1.7-1.7 1.7H5.2c-1 0-1.7-.8-1.7-1.7V7.2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-folder-open" viewBox="0 0 24 24"><path d="M3.5 7.2c0-1 .8-1.7 1.7-1.7h4.2l2 2.2h7.4c1 0 1.7.8 1.7 1.7V11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4.2 19.3 6.3 11h14.2l-2.1 8.3H4.2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3.8h8.2L19 8.6v11.6H6V3.8Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M14 3.8v5h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V5M8 8.6 12 4.6l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 15v3.6c0 .8.7 1.5 1.5 1.5h12c.8 0 1.5-.7 1.5-1.5V15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4.5V15M8 11.6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 15v3.6c0 .8.7 1.5 1.5 1.5h12c.8 0 1.5-.7 1.5-1.5V15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.8h5V7M7 7l.8 12.2c.1.7.7 1.3 1.5 1.3h5.4c.8 0 1.4-.6 1.5-1.3L17 7M10 11v5.5M14 11v5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4.5 19.5h4L19 9l-4-4L4.5 15.5v4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m13.5 6.5 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 19.2c.4-3 2.6-4.8 5.5-4.8s5.1 1.8 5.5 4.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M15.8 5.8a3 3 0 0 1 0 5.6M17.2 14.8c2 .5 3.2 2 3.4 4.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-archive" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="4.5" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5.2 9v9.3c0 .9.7 1.7 1.7 1.7h10.2c1 0 1.7-.8 1.7-1.7V9M9.8 13h4.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 3.6v2.2M12 18.2v2.2M3.6 12h2.2M18.2 12h2.2M6.1 6.1l1.6 1.6M16.3 16.3l1.6 1.6M17.9 6.1l-1.6 1.6M7.7 16.3l-1.6 1.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-server" viewBox="0 0 24 24"><rect x="4" y="4.5" width="16" height="6.2" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="4" y="13.3" width="16" height="6.2" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="7.7" cy="7.6" r="1" fill="currentColor"/><circle cx="7.7" cy="16.4" r="1" fill="currentColor"/><path d="M11.5 7.6h5M11.5 16.4h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 4.5h11l3 3v12H5v-15Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 4.5v5h7v-5M8 19.5v-5.5h8v5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M19.8 4.8v4.4h-4.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.4 4.4L19 7.3" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4.2 21 19.5H3L12 4.2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9.5v4.7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="16.9" r="1.1" fill="currentColor"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="8" r="1.2" fill="currentColor"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11.2 12 4l8 7.2V20h-5.5v-5.5h-5V20H4v-8.8Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.8 12S6.2 5.8 12 5.8 21.2 12 21.2 12 17.8 18.2 12 18.2 2.8 12 2.8 12Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.8" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.5 19 6v5.6c0 4.2-2.9 7.3-7 8.9-4.1-1.6-7-4.7-7-8.9V6l7-2.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3.8v8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M6.8 6.9a7.5 7.5 0 1 0 10.4 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 4 2.4 5 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4L4.2 9.8 9.6 9 12 4Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  </svg>
+
+  <header class="titlebar">
+    <div class="titlebar-right">
+      <span id="appVersion" class="titlebar-ver"></span>
+    </div>
+  </header>
+
+  <div class="app-body">
+    <aside class="sidebar">
+      <div class="side-head">
+        <span>服务端实例</span>
+        <button id="btnAddInstance" class="btn btn-primary btn-xs" type="button"><svg class="icon"><use href="#i-plus"></use></svg><span>新建</span></button>
+      </div>
+      <div id="instanceList" class="instance-list"></div>
+      <div class="side-foot">
+        <button id="btnOpenDataDir" class="link-btn" type="button"><svg class="icon"><use href="#i-folder"></use></svg><span>打开数据目录</span></button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div id="emptyState" class="empty-state hidden">
+        <div class="empty-card">
+          <div class="empty-icon"><svg class="icon"><use href="#i-server"></use></svg></div>
+          <h2>还没有服务端实例</h2>
+          <p>新建一个实例并选择你的 Minecraft 服务端文件夹（包含 <code>server.jar</code> 或 Forge 的 <code>libraries</code>），即可在这里启动、管理控制台、编辑文件、备份和设置定时任务。</p>
+          <button id="btnEmptyAdd" class="btn btn-primary" type="button"><svg class="icon"><use href="#i-plus"></use></svg><span>新建服务端实例</span></button>
+          <p class="empty-note">不需要时旧的联机托管程序；本面板独立运行，使用系统已安装的 Java（推荐 Java 17 / 21）。</p>
+        </div>
+      </div>
+
+      <div id="instView" class="inst-view hidden">
+        <div class="inst-header">
+          <div class="inst-title">
+            <div class="inst-name-row">
+              <h1 id="instName">—</h1>
+              <span id="instStatusPill" class="pill pill-stopped">已停止</span>
+              <span id="instEnvPill" class="pill pill-soft hidden"></span>
+            </div>
+            <div class="inst-meta">
+              <span id="instPath" class="mono path-text"></span>
+              <button id="btnOpenServerDir" class="link-btn" type="button"><svg class="icon"><use href="#i-folder-open"></use></svg><span>打开目录</span></button>
+            </div>
+          </div>
+          <div class="header-actions">
+            <button id="btnStart" class="btn btn-primary" type="button" title="启动服务端"><span id="startSpinner" class="spinner hidden"></span><svg class="icon"><use href="#i-play"></use></svg><span>启动服务端</span></button>
+            <button id="btnRestart" class="btn btn-soft" type="button" title="重启服务端"><svg class="icon"><use href="#i-restart"></use></svg><span>重启</span></button>
+            <button id="btnStop" class="btn btn-ghost" type="button" title="停止服务端（保存世界并退出）"><svg class="icon"><use href="#i-stop"></use></svg><span>停止</span></button>
+            <button id="btnForceStop" class="btn btn-danger-soft" type="button" title="强制结束进程"><svg class="icon"><use href="#i-bolt"></use></svg><span>强制结束</span></button>
+          </div>
+        </div>
+
+        <nav class="tabs" id="mainTabs" role="tablist">
+          <button class="tab active" type="button" data-tab="console"><svg class="icon"><use href="#i-terminal"></use></svg><span>控制台</span></button>
+          <button class="tab" type="button" data-tab="files"><svg class="icon"><use href="#i-folder"></use></svg><span>文件</span></button>
+          <button class="tab" type="button" data-tab="players"><svg class="icon"><use href="#i-users"></use></svg><span>玩家</span></button>
+          <button class="tab" type="button" data-tab="backups"><svg class="icon"><use href="#i-archive"></use></svg><span>备份</span></button>
+          <button class="tab" type="button" data-tab="settings"><svg class="icon"><use href="#i-settings"></use></svg><span>设置</span></button>
+          <button class="tab" type="button" data-tab="schedule"><svg class="icon"><use href="#i-clock"></use></svg><span>计划任务</span></button>
+        </nav>
+
+        <div class="tab-content">
+          <!-- ===================== 控制台 ===================== -->
+          <section id="tab-console" class="tab-panel active">
+            <div class="stats-grid">
+              <div class="stat-card"><span class="stat-label">运行状态</span><div class="stat-value" id="statStatus">已停止</div><span class="stat-sub" id="statStatusSub">等待启动</span></div>
+              <div class="stat-card"><span class="stat-label">运行时长</span><div class="stat-value mono" id="statUptime">—</div><span class="stat-sub" id="statStartedAt">—</span></div>
+              <div class="stat-card"><span class="stat-label">进程 PID</span><div class="stat-value mono" id="statPid">—</div><span class="stat-sub" id="statJava">Java —</span></div>
+              <div class="stat-card"><span class="stat-label">端口 / 在线</span><div class="stat-value mono" id="statOnline">—</div><span class="stat-sub" id="statMotd">—</span></div>
+              <div class="stat-card"><span class="stat-label">启动方式</span><div class="stat-value stat-value-sm" id="statLaunch">—</div><span class="stat-sub" id="statMemory">内存 —</span></div>
+            </div>
+
+            <section class="panel console-panel">
+              <div class="panel-head console-head">
+                <div class="panel-title">
+                  <span class="panel-icon green"><svg class="icon"><use href="#i-terminal"></use></svg></span>
+                  <div><h3>实时控制台</h3><p>服务端输出与面板操作记录，同时写入本地日志</p></div>
+                </div>
+                <div class="console-tools">
+                  <label class="switch-label" title="新日志出现时自动滚动到底部">
+                    <input id="autoScrollToggle" type="checkbox" checked /><span class="switch"></span><span>自动滚动</span>
+                  </label>
+                  <select id="logFilter" class="input compact" title="筛选日志">
+                    <option value="all">全部日志</option>
+                    <option value="server">仅服务端</option>
+                    <option value="panel">仅面板</option>
+                    <option value="problem">警告 / 错误</option>
+                  </select>
+                  <button id="btnClearLogs" class="btn btn-ghost btn-xs" type="button" title="仅清空当前显示">清空显示</button>
+                </div>
+              </div>
+              <div id="logBody" class="log-body" role="log" aria-live="polite">
+                <div class="log-empty" id="logEmpty"><svg class="icon"><use href="#i-terminal"></use></svg><p>暂无日志，点击「启动服务端」后这里会实时显示输出</p></div>
+              </div>
+              <form id="commandForm" class="command-form" autocomplete="off">
+                <span class="cmd-prompt">&gt;</span>
+                <input id="inputCommand" class="input mono cmd-input" type="text" maxlength="256" placeholder="服务端运行时可在此输入命令（如 say 大家好 / list / weather clear / op 玩家名）" spellcheck="false" disabled />
+                <button id="btnSendCommand" class="btn btn-primary btn-sm" type="submit" disabled>发送</button>
+              </form>
+            </section>
+          </section>
+
+          <!-- ===================== 文件 ===================== -->
+          <section id="tab-files" class="tab-panel">
+            <section class="panel file-panel">
+              <div class="file-toolbar">
+                <button id="btnFileUp" class="btn btn-ghost btn-sm icon-btn" type="button" title="上一级文件夹"><svg class="icon"><use href="#i-chevron-right" style="transform:rotate(180deg)"></use></svg><span>上一级</span></button>
+                <button id="btnFileRefresh" class="btn btn-ghost btn-sm icon-btn" type="button" title="刷新"><svg class="icon"><use href="#i-refresh"></use></svg><span>刷新</span></button>
+                <button id="btnOpenFolder" class="btn btn-ghost btn-sm icon-btn" type="button" title="在资源管理器中打开当前文件夹"><svg class="icon"><use href="#i-folder-open"></use></svg><span>打开目录</span></button>
+                <div id="fileBreadcrumb" class="breadcrumb"></div>
+                <div class="spacer"></div>
+                <button id="btnUploadFile" class="btn btn-primary btn-sm" type="button"><svg class="icon"><use href="#i-upload"></use></svg><span>上传文件</span></button>
+                <input id="fileInput" type="file" multiple class="hidden" />
+                <button id="btnNewFolder" class="btn btn-ghost btn-sm" type="button"><svg class="icon"><use href="#i-folder"></use></svg><span>新建文件夹</span></button>
+                <button id="btnNewFile" class="btn btn-ghost btn-sm" type="button"><svg class="icon"><use href="#i-file"></use></svg><span>新建文件</span></button>
+              </div>
+              <div class="file-table-head">
+                <span>名称</span><span>大小</span><span>修改时间</span><span class="ta-r">操作</span>
+              </div>
+              <div id="fileList" class="file-list"></div>
+              <div class="file-foot"><span id="fileFoot">—</span><span class="muted">可直接把文件拖进此处上传；删除会移入系统回收站</span></div>
+            </section>
+          </section>
+
+          <!-- ===================== 玩家 ===================== -->
+          <section id="tab-players" class="tab-panel">
+            <section class="panel online-panel">
+              <div class="panel-head">
+                <div class="panel-title">
+                  <span class="panel-icon blue"><svg class="icon"><use href="#i-eye"></use></svg></span>
+                  <div><h3>在线玩家</h3><p>通过服务端列表查询（Ping）获取，服务端启动后每 5 秒刷新</p></div>
+                </div>
+                <span id="onlineCount" class="tag tag-muted">—</span>
+              </div>
+              <div id="onlinePlayers" class="online-players"><span class="muted">服务端未运行或尚未响应</span></div>
+            </section>
+
+            <div class="players-grid">
+              <section class="panel player-card">
+                <div class="panel-head">
+                  <div class="panel-title">
+                    <span class="panel-icon amber"><svg class="icon"><use href="#i-star"></use></svg></span>
+                    <div><h3>OP 管理员</h3><p>ops.json · 拥有服务器管理权限</p></div>
+                  </div>
+                </div>
+                <div class="inline-form">
+                  <input id="opName" class="input" type="text" maxlength="32" placeholder="玩家名" spellcheck="false" />
+                  <input id="opUuid" class="input mono" type="text" placeholder="UUID（可选）" spellcheck="false" />
+                  <select id="opLevel" class="input compact" title="OP 等级">
+                    <option value="4">等级 4</option><option value="3">等级 3</option><option value="2">等级 2</option><option value="1">等级 1</option>
+                  </select>
+                  <button id="btnAddOp" class="btn btn-primary btn-sm" type="button">添加</button>
+                </div>
+                <div id="opList" class="player-list"></div>
+              </section>
+
+              <section class="panel player-card">
+                <div class="panel-head">
+                  <div class="panel-title">
+                    <span class="panel-icon green"><svg class="icon"><use href="#i-shield"></use></svg></span>
+                    <div><h3>白名单</h3><p>whitelist.json · 需在 server.properties 开启 white-list</p></div>
+                  </div>
+                </div>
+                <div class="inline-form">
+                  <input id="whiteName" class="input" type="text" maxlength="32" placeholder="玩家名" spellcheck="false" />
+                  <input id="whiteUuid" class="input mono" type="text" placeholder="UUID（可选）" spellcheck="false" />
+                  <button id="btnAddWhitelist" class="btn btn-primary btn-sm" type="button">添加</button>
+                </div>
+                <div id="whitelistList" class="player-list"></div>
+              </section>
+
+              <section class="panel player-card">
+                <div class="panel-head">
+                  <div class="panel-title">
+                    <span class="panel-icon red"><svg class="icon"><use href="#i-alert"></use></svg></span>
+                    <div><h3>封禁玩家</h3><p>banned-players.json · 禁止进入服务器</p></div>
+                  </div>
+                </div>
+                <div class="inline-form">
+                  <input id="banName" class="input" type="text" maxlength="32" placeholder="玩家名" spellcheck="false" />
+                  <input id="banReason" class="input" type="text" maxlength="120" placeholder="原因（可选）" spellcheck="false" />
+                  <button id="btnAddBan" class="btn btn-danger-soft btn-sm" type="button">封禁</button>
+                </div>
+                <div id="banList" class="player-list"></div>
+              </section>
+            </div>
+            <p class="hint-line"><svg class="icon"><use href="#i-info"></use></svg><span>离线模式或同名玩家可直接按昵称生成离线 UUID；正版服务器建议填写玩家真实 UUID（可留空让服务端按名字匹配，或填写 8-4-4-4-12 格式）。</span></p>
+          </section>
+
+          <!-- ===================== 备份 ===================== -->
+          <section id="tab-backups" class="tab-panel">
+            <section class="panel backup-config">
+              <div class="panel-head">
+                <div class="panel-title">
+                  <span class="panel-icon amber"><svg class="icon"><use href="#i-archive"></use></svg></span>
+                  <div><h3>备份设置</h3><p>整包备份服务端文件夹（world、mods、libraries、config 等，排除 logs / crash-reports）</p></div>
+                </div>
+                <div class="backup-actions">
+                  <button id="btnOpenBackupsDir" class="btn btn-ghost btn-sm" type="button"><svg class="icon"><use href="#i-folder-open"></use></svg><span>打开备份目录</span></button>
+                  <button id="btnCreateBackup" class="btn btn-primary btn-sm" type="button"><svg class="icon"><use href="#i-archive"></use></svg><span>立即备份</span></button>
+                </div>
+              </div>
+              <div class="backup-config-row">
+                <label class="check-label"><input id="backupAutoStop" type="checkbox" /><span>服务端停止后自动备份</span></label>
+                <label class="inline-field"><span>保留最近</span><input id="backupKeepInput" class="input compact mono" type="number" min="1" max="50" /><span>份</span></label>
+                <button id="btnSaveBackupConfig" class="btn btn-ghost btn-sm" type="button"><svg class="icon"><use href="#i-save"></use></svg><span>保存备份设置</span></button>
+                <span class="muted small" id="backupBusyHint"></span>
+              </div>
+            </section>
+            <section class="panel remote-panel">
+              <div class="panel-head">
+                <div class="panel-title">
+                  <span class="panel-icon blue"><svg class="icon"><use href="#i-upload"></use></svg></span>
+                  <div><h3>远程备份上传</h3><p>把本机备份上传到另一台电脑运行的「备份接收端」，两边填写同一个密钥</p></div>
+                </div>
+                <span id="remoteSavedTag" class="tag tag-muted">未配置</span>
+              </div>
+              <div class="remote-form">
+                <div class="remote-grid">
+                  <div class="field">
+                    <label for="remoteUrl">接收端地址 <span class="required">*</span></label>
+                    <input id="remoteUrl" class="input mono" type="text" placeholder="http://192.168.1.50:8765" spellcheck="false" autocomplete="off" />
+                  </div>
+                  <div class="field">
+                    <label for="remoteToken">密钥 <span class="required">*</span></label>
+                    <input id="remoteToken" class="input mono" type="password" placeholder="接收端程序里显示的密钥" spellcheck="false" autocomplete="off" />
+                  </div>
+                  <div class="field">
+                    <label for="remoteLabel">远端标签 <span class="label-unit">留空用实例名称；接收端按标签分文件夹存放</span></label>
+                    <input id="remoteLabel" class="input" type="text" placeholder="留空使用当前实例名称" spellcheck="false" autocomplete="off" />
+                  </div>
+                </div>
+                <div class="remote-actions">
+                  <label class="check-label"><input id="remoteAuto" type="checkbox" /><span>备份完成后自动上传（手动 / 关服 / 定时备份）</span></label>
+                  <span class="spacer"></span>
+                  <button id="btnTestRemote" class="btn btn-ghost btn-sm" type="button"><svg class="icon"><use href="#i-bolt"></use></svg><span>测试连接</span></button>
+                  <button id="btnSaveRemote" class="btn btn-primary btn-sm" type="button"><svg class="icon"><use href="#i-save"></use></svg><span>保存上传设置</span></button>
+                </div>
+                <div id="remoteMsg" class="remote-msg hidden"></div>
+              </div>
+            </section>
+            <section class="panel">
+              <div class="panel-head">
+                <div class="panel-title">
+                  <span class="panel-icon slate"><svg class="icon"><use href="#i-clock"></use></svg></span>
+                  <div><h3>备份记录</h3><p id="backupSummary">共 0 份</p></div>
+                </div>
+                <button id="btnRefreshBackups" class="btn btn-ghost btn-sm icon-btn" type="button"><svg class="icon"><use href="#i-refresh"></use></svg><span>刷新</span></button>
+              </div>
+              <div id="backupList" class="backup-list"></div>
+            </section>
+          </section>
+
+          <!-- ===================== 设置 ===================== -->
+          <section id="tab-settings" class="tab-panel">
+            <div class="settings-grid">
+              <section class="panel settings-card">
+                <div class="panel-head">
+                  <div class="panel-title">
+                    <span class="panel-icon green"><svg class="icon"><use href="#i-server"></use></svg></span>
+                    <div><h3>实例设置</h3><p>运行中仅可修改名称；路径 / Java / 内存 / 启动方式需先停止服务端</p></div>
+                  </div>
+                </div>
+                <form id="settingsForm" autocomplete="off" novalidate>
+                  <div class="form-grid">
+                    <div class="field">
+                      <label for="setName">实例名称</label>
+                      <input id="setName" class="input" type="text" maxlength="40" placeholder="例如：生存服 1.20.1" />
+                    </div>
+                    <div class="field">
+                      <label for="setMemory">服务端内存 <span class="label-unit">-Xmx</span></label>
+                      <div class="input-with-suffix"><input id="setMemory" class="input" type="number" min="256" max="262144" step="256" inputmode="numeric" /><span class="suffix">MB</span></div>
+                      <div class="mem-chips" id="memChips">
+                        <button type="button" class="chip" data-mb="2048">2G</button>
+                        <button type="button" class="chip" data-mb="4096">4G</button>
+                        <button type="button" class="chip" data-mb="6144">6G</button>
+                        <button type="button" class="chip" data-mb="8192">8G</button>
+                        <button type="button" class="chip" data-mb="12288">12G</button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label for="setDir">服务端文件夹</label>
+                    <div class="path-row">
+                      <input id="setDir" class="input mono" type="text" placeholder="包含 server.jar 或 Forge libraries 的根目录" spellcheck="false" />
+                      <button id="btnSetBrowse" class="btn btn-ghost btn-sm" type="button"><svg class="icon"><use href="#i-folder-open"></use></svg><span>浏览…</span></button>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label for="setJava">Java 路径 <span class="label-unit">留空则自动检测</span></label>
+                    <div class="path-row">
+                      <input id="setJava" class="input mono" type="text" placeholder="留空自动检测，或填写 java.exe 完整路径" spellcheck="false" />
+                      <button id="btnDetectJava" class="btn btn-ghost btn-sm" type="button"><svg class="icon"><use href="#i-refresh"></use></svg><span>自动检测</span></button>
+                      <button id="btnBrowseJava" class="btn btn-ghost btn-sm" type="button"><svg class="icon"><use href="#i-folder-open"></use></svg><span>浏览…</span></button>
+                    </div>
+                    <p class="field-hint" id="javaHint">—</p>
+                  </div>
+                  <div class="form-grid">
+                    <div class="field">
+                      <label for="setLaunchMode">启动方式</label>
+                      <select id="setLaunchMode" class="input">
+                        <option value="auto">自动检测（jar 优先，其次 Forge）</option>
+                        <option value="jar">jar 启动（-jar xxx.jar nogui）</option>
+                        <option value="forge">Forge / NeoForge（win_args.txt）</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label for="setJarName">指定 jar 文件名 <span class="label-unit">可留空</span></label>
+                      <input id="setJarName" class="input mono" type="text" placeholder="留空自动（如 server.jar / paper.jar）" spellcheck="false" />
+                    </div>
+                  </div>
+                  <div class="form-grid">
+                    <div class="field">
+                      <label for="setExtraArgs">附加 JVM 参数 <span class="label-unit">可留空</span></label>
+                      <input id="setExtraArgs" class="input mono" type="text" placeholder="例如：-XX:+UseG1GC -XX:MaxGCPauseMillis=200" spellcheck="false" />
+                    </div>
+                    <div class="field">
+                      <label for="setStopTimeout">停止等待时间 <span class="label-unit">超时后可强制结束</span></label>
+                      <div class="input-with-suffix"><input id="setStopTimeout" class="input" type="number" min="10" max="3600" step="5" /><span class="suffix">秒</span></div>
+                    </div>
+                  </div>
+                  <div id="settingsError" class="form-error hidden"></div>
+                  <div class="settings-actions">
+                    <button id="btnRemoveInstance" class="btn btn-danger-link btn-sm" type="button"><svg class="icon"><use href="#i-trash"></use></svg><span>从面板移除实例</span></button>
+                    <div class="spacer"></div>
+                    <button id="btnResetSettings" class="btn btn-ghost btn-sm" type="button">还原</button>
+                    <button id="btnSaveSettings" class="btn btn-primary btn-sm" type="submit"><svg class="icon"><use href="#i-save"></use></svg><span>保存设置</span></button>
+                  </div>
+                </form>
+              </section>
+
+              <section class="panel properties-card">
+                <div class="panel-head">
+                  <div class="panel-title">
+                    <span class="panel-icon blue"><svg class="icon"><use href="#i-settings"></use></svg></span>
+                    <div><h3>server.properties</h3><p>常用与全部服务端属性，保存时保留原文件注释与顺序</p></div>
+                  </div>
+                  <div class="panel-actions">
+                    <button id="btnReloadProps" class="btn btn-ghost btn-xs" type="button"><svg class="icon"><use href="#i-refresh"></use></svg><span>重新读取</span></button>
+                    <button id="btnRawProps" class="btn btn-ghost btn-xs" type="button"><svg class="icon"><use href="#i-edit"></use></svg><span>文本编辑</span></button>
+                  </div>
+                </div>
+                <div id="propsMissing" class="props-missing hidden">
+                  <p>服务端文件夹中还没有 <code>server.properties</code>（通常首次启动服务端后会自动生成）。</p>
+                  <button id="btnCreateProps" class="btn btn-primary btn-sm" type="button">创建默认配置</button>
+                </div>
+                <div id="propsList" class="props-list"></div>
+                <div class="prop-add">
+                  <input id="newPropKey" class="input mono" type="text" placeholder="新属性名，如 motd" spellcheck="false" />
+                  <input id="newPropValue" class="input" type="text" placeholder="属性值" />
+                  <button id="btnAddProp" class="btn btn-ghost btn-sm" type="button"><svg class="icon"><use href="#i-plus"></use></svg><span>添加</span></button>
+                </div>
+                <div class="props-actions">
+                  <span id="propCount" class="muted small"></span>
+                  <button id="btnSaveProps" class="btn btn-primary btn-sm" type="button"><svg class="icon"><use href="#i-save"></use></svg><span>保存属性</span></button>
+                </div>
+              </section>
+            </div>
+          </section>
+
+          <!-- ===================== 计划任务 ===================== -->
+          <section id="tab-schedule" class="tab-panel">
+            <section class="panel schedule-panel">
+              <div class="panel-head">
+                <div class="panel-title">
+                  <span class="panel-icon blue"><svg class="icon"><use href="#i-clock"></use></svg></span>
+                  <div><h3>每日定时任务</h3><p>到点自动执行；需要保持面板处于打开状态</p></div>
+                </div>
+              </div>
+              <div class="schedule-grid">
+                <div class="schedule-card">
+                  <div class="schedule-card-head">
+                    <div class="schedule-icon amber"><svg class="icon"><use href="#i-archive"></use></svg></div>
+                    <div><h4>每日自动备份</h4><p>在指定时间生成整包备份；服务端运行中会先执行 save-all 再打包</p></div>
+                    <label class="switch-label"><input id="schBackupEnabled" type="checkbox" /><span class="switch"></span></label>
+                  </div>
+                  <div class="schedule-row">
+                    <label for="schBackupTime">执行时间</label>
+                    <input id="schBackupTime" class="input time-input mono" type="time" step="60" />
+                    <span class="muted small" id="schBackupLast"></span>
+                  </div>
+                </div>
+                <div class="schedule-card">
+                  <div class="schedule-card-head">
+                    <div class="schedule-icon green"><svg class="icon"><use href="#i-restart"></use></svg></div>
+                    <div><h4>每日自动重启</h4><p>在指定时间保存并停止服务端，然后自动重新启动；未运行时跳过</p></div>
+                    <label class="switch-label"><input id="schRestartEnabled" type="checkbox" /><span class="switch"></span></label>
+                  </div>
+                  <div class="schedule-row">
+                    <label for="schRestartTime">执行时间</label>
+                    <input id="schRestartTime" class="input time-input mono" type="time" step="60" />
+                    <span class="muted small" id="schRestartLast"></span>
+                  </div>
+                </div>
+              </div>
+              <div class="schedule-actions">
+                <button id="btnSaveSchedule" class="btn btn-primary" type="button"><svg class="icon"><use href="#i-save"></use></svg><span>保存计划任务</span></button>
+                <span class="muted small">到点操作会记录在控制台；重启等待超时会取消本次重启。</span>
+              </div>
+            </section>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <div id="modalOverlay" class="modal-overlay hidden" aria-hidden="true">
+    <div class="modal" id="modalDialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <div id="modalIcon" class="modal-icon warn"><svg class="icon"><use id="modalIconUse" href="#i-alert"></use></svg></div>
+        <div class="modal-head-text">
+          <h3 id="modalTitle">确认操作</h3>
+          <div id="modalSub" class="modal-sub"></div>
+        </div>
+        <button id="modalClose" class="modal-close" type="button" aria-label="关闭"><svg class="icon"><use href="#i-x"></use></svg></button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+      <div id="modalError" class="modal-error hidden"></div>
+      <div class="modal-actions">
+        <button id="modalCancel" class="btn btn-ghost" type="button">取消</button>
+        <button id="modalConfirm" class="btn btn-primary" type="button"><span id="modalSpinner" class="spinner hidden"></span><span id="modalConfirmText">确认</span></button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+{
+  "name": "mc-server-panel",
+  "productName": "MC 服务器控制面板",
+  "version": "1.0.0",
+  "description": "独立 Minecraft 服务端控制面板：多实例、控制台命令、文件管理、玩家管理、备份恢复与定时任务",
+  "main": "src/main/main.js",
+  "author": "MC Server Panel",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/unit.test.js",
+    "dist": "node scripts/build-exe.mjs"
+  },
+  "dependencies": {
+    "archiver": "^7.0.1",
+    "extract-zip": "^2.0.1"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0",
+    "playwright-core": "1.66.0"
+  }
+}
